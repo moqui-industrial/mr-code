@@ -1,0 +1,15 @@
+{
+  "name": "@moqui/bridge",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "exports": {
+    ".": "./src/index.ts",
+    "./forge": "./src/forge.ts",
+    "./cluster": "./src/cluster.ts",
+    "./selfhost": "./src/selfhost.ts"
+  },
+  "scripts": {
+    "test": "node --test src/bridge.test.ts"
+  }
+}
