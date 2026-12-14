@@ -1,7 +1,7 @@
 pkgname=mr-code-bin
-pkgver=2.5.1
+pkgver=2.6.0
 pkgrel=1
-pkgdesc='MR Code desktop for coding agents (unofficial fork)'
+pkgdesc='MR Moqui Agent Code client'
 arch=('x86_64')
 url='https://github.com/moqui/mr-code'
 license=('MIT')
@@ -44,7 +44,7 @@ _release="$url/releases/download/v$pkgver"
 source=("${pkgname}-${pkgver}-LICENSE::$_release/LICENSE" "$_release/$_appimage")
 noextract=("$_appimage")
 sha256sums=('935d8f2af0c703f9c39517ee57cc4930b19d02d533be930b63f0e82f93614b43'
-            'a4d4cedf483fc9a0b387b08d10b03a6b633e35a49a96d4a8364892089c349468')
+            'a13b78f6de3d7ab9b215c9816e91ecb0580db864ca0be3100eba9d6bb4b0fe7a')
 
 prepare() {
   chmod +x "$srcdir/$_appimage"
@@ -68,7 +68,7 @@ package() {
 #!/bin/sh
 # AppRun computes APPDIR but doesn't export it. The server's AppImage env scrub needs it
 # to keep /opt/mr-code-bin/usr/lib etc. out of terminal and agent shells (#28993).
-exec env T3CODE_DISABLE_AUTO_UPDATE=1 APPDIR=/opt/mr-code-bin /opt/mr-code-bin/AppRun "$@"
+exec env APPDIR=/opt/mr-code-bin /opt/mr-code-bin/AppRun "$@"
 EOF
 
   # Icon lookup only sees sizes registered in hicolor's index.theme (max 512x512).
@@ -82,15 +82,14 @@ EOF
   install -Dm644 /dev/stdin "$pkgdir/usr/share/applications/mr-code.desktop" <<'EOF'
 [Desktop Entry]
 Name=MR Code
-Comment=Desktop control surface for local coding agents
-Exec=mr-code %U
+Comment=MR Moqui Agent Code client
+Exec=mr-code
 TryExec=mr-code
 Terminal=false
 Type=Application
 Icon=mr-code
 StartupWMClass=org.moqui.mrcode
 Categories=Development;
-MimeType=x-scheme-handler/mrcode;
 EOF
 
   install -Dm644 "$srcdir/${pkgname}-${pkgver}-LICENSE" \

@@ -1,6 +1,6 @@
 pkgbase = mr-code-bin
-	pkgdesc = MR Code desktop for coding agents (unofficial fork)
-	pkgver = 2.5.1
+	pkgdesc = MR Moqui Agent Code client
+	pkgver = 2.6.0
 	pkgrel = 1
 	url = https://github.com/moqui/mr-code
 	arch = x86_64
@@ -34,14 +34,14 @@ pkgbase = mr-code-bin
 	depends = systemd-libs
 	depends = xdg-utils
 	depends = zlib
-	provides = mr-code=2.5.1
+	provides = mr-code=2.6.0
 	conflicts = mr-code
-	noextract = MR-Code-2.5.1-x86_64.AppImage
+	noextract = MR-Code-2.6.0-x86_64.AppImage
 	options = !debug
 	options = !strip
-	source = mr-code-bin-2.5.1-LICENSE::https://github.com/moqui/mr-code/releases/download/v2.5.1/LICENSE
-	source = https://github.com/moqui/mr-code/releases/download/v2.5.1/MR-Code-2.5.1-x86_64.AppImage
+	source = mr-code-bin-2.6.0-LICENSE::https://github.com/moqui/mr-code/releases/download/v2.6.0/LICENSE
+	source = https://github.com/moqui/mr-code/releases/download/v2.6.0/MR-Code-2.6.0-x86_64.AppImage
 	sha256sums = 935d8f2af0c703f9c39517ee57cc4930b19d02d533be930b63f0e82f93614b43
-	sha256sums = a4d4cedf483fc9a0b387b08d10b03a6b633e35a49a96d4a8364892089c349468
+	sha256sums = a13b78f6de3d7ab9b215c9816e91ecb0580db864ca0be3100eba9d6bb4b0fe7a
 
 pkgname = mr-code-bin

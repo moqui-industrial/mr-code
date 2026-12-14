@@ -1,10 +1,15 @@
-# MR Code (`moqui/mr-code`)
+# MR Code
 
-Minimal soft fork of [`pingdotgg/t3code`](https://github.com/pingdotgg/t3code) wired cleanly to **MR Moqui** (`moqui/mr-moqui`).
+Build the [Linux and Android clients](packaging/mr-code/README.md) with `packaging/mr-code/build-release.sh`.
+They use the existing MR Moqui Agent Code Workbench, command handlers and entities.
+The release does not start an embedded application server or maintain a second thread database.
 
-## Design Rule: Minimal Fork
+## Upstream workspace
 
-- Upstream T3 Code UI (`apps/web`, `apps/desktop`, `apps/mobile`) stays untouched so MR Code behaves identically to T3 Code and `git fetch upstream && git merge upstream/main` stays clean.
+The repository keeps the upstream workspace for compatibility and development.
+Its standard build commands below produce the legacy application with its own persistence.
+They do not build the MR Moqui client release.
+
 - Side-by-side install identifiers (`org.moqui.mrcode` / `mrcode`) are enabled via environment variables (`MR_CODE_APP_ID`, `MR_CODE_APP_NAME`, `MR_CODE_SCHEME`), so MR Code installs beside stock T3 Code without colliding on app IDs, config directories, or ports.
 - All MR Moqui integrations live in [`packages/moqui-bridge/`](packages/moqui-bridge/README.md):
   - **Chunked GitHub ↔ Smithy forge routing** via `moqui-egress` (`/v1/forge/*`, `/v1/cli`)

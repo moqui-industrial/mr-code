@@ -1,0 +1,20 @@
+{
+  "name": "mr-code",
+  "version": "2.6.0",
+  "private": true,
+  "description": "MR Moqui Agent Code client",
+  "author": "MR Code contributors",
+  "type": "commonjs",
+  "main": "main.cjs",
+  "build": {
+    "appId": "org.moqui.mrcode",
+    "executableName": "mr-code",
+    "artifactName": "MR-Code-${version}-x86_64.AppImage",
+    "linux": {
+      "target": "AppImage",
+      "category": "Development",
+      "icon": "icon.png"
+    }
+  },
+  "productName": "MR Code"
+}

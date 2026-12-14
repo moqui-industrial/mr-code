@@ -1,0 +1,108 @@
+<!doctype html>
+<html lang="en">
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover" />
+  <meta
+    http-equiv="Content-Security-Policy"
+    content="default-src 'none'; img-src 'self'; script-src 'self'; style-src 'unsafe-inline'; form-action 'none'; base-uri 'none'"
+  />
+  <title>MR Code</title>
+  <style>
+    :root {
+      color-scheme: dark;
+      font: 16px system-ui;
+      background: #0c100e;
+      color: #eef5f0;
+    }
+    body {
+      margin: 0;
+      display: grid;
+      place-items: center;
+      min-height: 100dvh;
+    }
+    main {
+      width: min(390px, 86vw);
+      padding: 32px 0;
+    }
+    img {
+      border-radius: 23%;
+      display: block;
+    }
+    h1 {
+      letter-spacing: -1px;
+      margin: 18px 0 4px;
+    }
+    p {
+      color: #acbbb2;
+      line-height: 1.5;
+      margin: 0 0 28px;
+    }
+    input,
+    button {
+      box-sizing: border-box;
+      width: 100%;
+      font: inherit;
+      border-radius: 10px;
+      padding: 13px;
+      margin: 9px 0;
+      border: 1px solid #48584f;
+      background: #151b18;
+    }
+    button {
+      background: #77eca5;
+      color: #0b2517;
+      font-weight: 650;
+      cursor: pointer;
+    }
+    :focus-visible {
+      outline: 2px solid #77eca5;
+      outline-offset: 3px;
+    }
+    details {
+      margin-top: 24px;
+      color: #acbbb2;
+    }
+    summary {
+      cursor: pointer;
+    }
+    details p {
+      font-size: 14px;
+      margin: 12px 0;
+    }
+    details button {
+      background: transparent;
+      color: inherit;
+    }
+    output {
+      color: #ffba98;
+    }
+  </style>
+  <main>
+    <img src="icon.png" width="76" height="76" alt="" />
+    <h1>MR Code</h1>
+    <p>Sign in on your MR Moqui server to open Agent Code.</p>
+    <form>
+      <label for="server">Server address</label>
+      <input
+        id="server"
+        placeholder="https://server.example.org"
+        autocomplete="off"
+        inputmode="url"
+        autocapitalize="none"
+        spellcheck="false"
+        required
+      />
+      <button>Open Workbench</button>
+      <output role="alert"></output>
+      <details>
+        <summary>Temporary access to an older node</summary>
+        <p>
+          Enter the node’s web address above. This opens its own web client. Its data stays on that
+          node.
+        </p>
+        <button id="legacy">Open older node</button>
+      </details>
+    </form>
+  </main>
+  <script src="connect.js"></script>
+</html>

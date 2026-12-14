@@ -24,13 +24,14 @@ body = body.replace("T3 Code", "MR Code").replace(
 )
 body = body.replace("x-scheme-handler/mr-code", "x-scheme-handler/mrcode")
 body = body.replace('  ln -s mr-code "$pkgdir/usr/bin/t3-code-desktop"\n', "")
-body = body.replace("exec env APPDIR=", "exec env T3CODE_DISABLE_AUTO_UPDATE=1 APPDIR=")
+body = body.replace("Desktop control surface for local coding agents", "MR Moqui Agent Code client")
+body = body.replace("MimeType=x-scheme-handler/mrcode;\n", "").replace("Exec=mr-code %U", "Exec=mr-code")
 out = aur / "mr-code-bin"
 out.mkdir(exist_ok=True)
 (out / "PKGBUILD").write_text(f"""pkgname=mr-code-bin
 pkgver={version}
 pkgrel=1
-pkgdesc='MR Code desktop for coding agents (unofficial fork)'
+pkgdesc='MR Moqui Agent Code client'
 arch=('x86_64')
 url='https://github.com/moqui/mr-code'
 license=('MIT')
