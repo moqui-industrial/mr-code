@@ -282,3 +282,10 @@ patch(
     ">t3code <",
     ">mr-code <",
 )
+
+# Accept older hosts' QR codes without registering their OS protocol handler.
+patch(
+    "apps/mobile/src/features/connection/pairing.ts",
+    'if (url.protocol === "mrcode:") {',
+    'if (url.protocol === "mrcode:" || url.protocol === "t3code:") {',
+)

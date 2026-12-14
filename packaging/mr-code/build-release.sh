@@ -10,6 +10,7 @@ mkdir -p "$out"
 cp LICENSE "$out/"
 (cd apps/mobile && EXPO_NO_GIT_STATUS=1 pnpm exec expo prebuild --platform android --no-install)
 python3 packaging/mr-code/brand.py
+(cd apps/mobile && vp test run src/features/connection/pairing.test.ts)
 node scripts/build-desktop-artifact.ts --platform linux --target AppImage --arch x64 --build-version 2.5.1 --output-dir "$out"
 python3 packaging/mr-code/aur.py "$out"
 (cd apps/mobile/android && ./gradlew :app:assembleRelease -PreactNativeArchitectures=arm64-v8a)
