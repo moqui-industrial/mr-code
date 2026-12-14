@@ -1,0 +1,98 @@
+pkgname=mr-code-bin
+pkgver=2.5.0
+pkgrel=1
+pkgdesc='MR Code desktop for coding agents (unofficial fork)'
+arch=('x86_64')
+url='https://github.com/moqui/mr-code'
+license=('MIT')
+depends=(
+  'alsa-lib'
+  'at-spi2-core'
+  'cairo'
+  'dbus'
+  'expat'
+  'gdk-pixbuf2'
+  'glib2'
+  'glibc'
+  'gtk3'
+  'hicolor-icon-theme'
+  'libcups'
+  'libdrm'
+  'libgcc'
+  'libstdc++'
+  'libx11'
+  'libxcb'
+  'libxcomposite'
+  'libxdamage'
+  'libxext'
+  'libxfixes'
+  'libxkbcommon'
+  'libxrandr'
+  'mesa'
+  'nspr'
+  'nss'
+  'pango'
+  'systemd-libs'
+  'xdg-utils'
+  'zlib'
+)
+provides=("mr-code=$pkgver")
+conflicts=('mr-code')
+options=('!debug' '!strip')
+_appimage="MR-Code-${pkgver}-x86_64.AppImage"
+_release="$url/releases/download/v$pkgver"
+source=("${pkgname}-${pkgver}-LICENSE::$_release/LICENSE" "$_release/$_appimage")
+noextract=("$_appimage")
+sha256sums=('935d8f2af0c703f9c39517ee57cc4930b19d02d533be930b63f0e82f93614b43'
+            '718ffc6e90e40cbafb02dae2963fbcf61e15aa420162852fa58ad48ef161e886')
+
+prepare() {
+  chmod +x "$srcdir/$_appimage"
+  rm -rf "$srcdir/squashfs-root"
+  "$srcdir/$_appimage" --appimage-extract >/dev/null
+
+  if [[ ! -x "$srcdir/squashfs-root/AppRun" ||
+        ! -f "$srcdir/squashfs-root/chrome-sandbox" ]]; then
+    echo 'The AppImage payload is missing its launcher or Chromium sandbox.' >&2
+    return 1
+  fi
+}
+
+package() {
+  install -d "$pkgdir/opt/$pkgname"
+  cp -a --no-preserve=ownership "$srcdir/squashfs-root/." "$pkgdir/opt/$pkgname/"
+  chmod -R u=rwX,go=rX "$pkgdir/opt/$pkgname"
+  chmod 4755 "$pkgdir/opt/$pkgname/chrome-sandbox"
+
+  install -Dm755 /dev/stdin "$pkgdir/usr/bin/mr-code" <<'EOF'
+#!/bin/sh
+# AppRun computes APPDIR but doesn't export it. The server's AppImage env scrub needs it
+# to keep /opt/mr-code-bin/usr/lib etc. out of terminal and agent shells (#28993).
+exec env T3CODE_DISABLE_AUTO_UPDATE=1 APPDIR=/opt/mr-code-bin /opt/mr-code-bin/AppRun "$@"
+EOF
+
+  # Icon lookup only sees sizes registered in hicolor's index.theme (max 512x512).
+  local icon size_dir
+  for icon in "$srcdir"/squashfs-root/usr/share/icons/hicolor/*/apps/mr-code.png; do
+    size_dir="${icon%/apps/mr-code.png}"
+    install -Dm644 "$icon" \
+      "$pkgdir/usr/share/icons/hicolor/${size_dir##*/}/apps/mr-code.png"
+  done
+
+  install -Dm644 /dev/stdin "$pkgdir/usr/share/applications/mr-code.desktop" <<'EOF'
+[Desktop Entry]
+Name=MR Code
+Comment=Desktop control surface for local coding agents
+Exec=mr-code %U
+TryExec=mr-code
+Terminal=false
+Type=Application
+Icon=mr-code
+StartupWMClass=org.moqui.mrcode
+Categories=Development;
+MimeType=x-scheme-handler/mrcode;
+EOF
+
+  install -Dm644 "$srcdir/${pkgname}-${pkgver}-LICENSE" \
+    "$pkgdir/usr/share/licenses/$pkgname/LICENSE"
+}
