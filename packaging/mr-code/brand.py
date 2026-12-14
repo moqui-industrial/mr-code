@@ -14,6 +14,33 @@ def patch(f, a, b):
     p.write_text(s.replace(a, b))
 
 
+# Keep API symbols, account routing and workflow globals compatible.
+def labels(text):
+    text = re.sub(r"\bT3\s+Code\b", "MR Code", text)
+    text = re.sub(r"\bT3\s+Connect\b", "Remote Connect", text)
+    for old, new in [
+        ("T3 team", "upstream maintainers"),
+        ("T3 Chat", "linked chat service"),
+        ("T3 Account", "Remote account"),
+        ("T3 account", "remote account"),
+        ("T3 home", "MR Code home"),
+        ("T3 desktop", "MR Code desktop"),
+        ("T3 thread", "MR Code thread"),
+        ("T3 server", "MR Code server"),
+        ("T3 Server", "MR Code server"),
+        ("T3 tool", "MR Code tool"),
+        ("T3 could", "MR Code could"),
+        ("Open T3", "Open MR Code"),
+        ("in T3", "in MR Code"),
+        ('app: "T3"', 'app: "MR Code"'),
+        ('text: "T3"', 'text: "MR"'),
+        ('aria-label="T3"', 'aria-label="MR"'),
+        (">T3</", ">MR</"),
+    ]:
+        text = text.replace(old, new)
+    return text
+
+
 for root in [
     "apps/mobile/src",
     "apps/web/src",
@@ -26,8 +53,7 @@ for root in [
             continue
         s = p.read_text()
         t = (
-            s.replace("T3 Code", "MR Code")
-            .replace("T3 Connect", "Remote Connect")
+            labels(s)
             .replace("t3code://", "mrcode://")
             .replace('"t3code:"', '"mrcode:"')
             .replace('"t3code"', '"mrcode"')
@@ -71,24 +97,25 @@ if Path("apps/web/index.html").is_file():
     p.write_text(p.read_text().replace("T3 Code", "MR Code"))
 
 
-def svg(mono):
-    return (
-        '<svg xmlns="http://www.w3.org/2000/svg" width="1024" height="1024" viewBox="0 0 1024 1024">'
-        + ("" if mono else '<rect width="1024" height="1024" rx="218" fill="#111827"/>')
-        + '<path transform="translate(144 316) scale(7)" fill="'
-        + ("#ffffff" if mono else "#66f5c3")
-        + '" d="'
-        + mark
-        + '"/></svg>'
-    )
+assets = Path("packaging/mr-code")
+mask = (assets / "mask.svg").read_text()
+Path("assets/prod/logo.svg").write_text(mask)
+Path("apps/mobile/assets/widget/T3Mark.svg").write_text(mask)
+activity = Path(
+    "apps/mobile/modules/t3-agent-notifications/android/src/main/res/drawable/agent_activity_mark.xml"
+)
+path_data = re.search(r' d="([^"]+)"', mask).group(1)
+activity.write_text(f'''<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="24dp" android:height="24dp" android:viewportWidth="100" android:viewportHeight="100">
+    <path android:fillColor="#FFFFFFFF" android:fillType="evenOdd" android:pathData="{path_data}"/>
+</vector>
+''')
 
 
-for m in [False, True]:
-    Path("packaging/mr-code/" + ("mark" if m else "icon") + ".svg").write_text(svg(m))
-
-
-def icon(p, w, mono=False, adaptive=False):
-    src = "packaging/mr-code/" + ("mark" if mono else "icon") + ".svg"
+def icon(p, mono=False, adaptive=False):
+    w = int(sp.check_output(["magick", "identify", "-format", "%w", p]))
+    size = round(w * (0.69 if mono else 0.76)) if adaptive else w
+    src = assets / ("mask.svg" if mono else "icon.png")
     sp.run(
         [
             "magick",
@@ -96,37 +123,44 @@ def icon(p, w, mono=False, adaptive=False):
             "none",
             src,
             "-resize",
-            str(round(w * 0.69) if adaptive else w),
+            str(size),
             "-gravity",
             "center",
             "-extent",
             f"{w}x{w}",
-            str(p),
+            "-strip",
+            p,
         ],
         check=True,
     )
 
 
 for p in Path("assets/prod").glob("*.png"):
-    icon(p, int(sp.check_output(["magick", "identify", "-format", "%w", p])))
-Path("assets/prod/logo.svg").write_text(svg(False))
+    icon(p)
 res = Path("apps/mobile/android/app/src/main/res")
 for p in [*res.glob("mipmap-*/*.*"), *res.glob("drawable-*/notification_icon.png")]:
-    if p.suffix not in [".png", ".webp"]:
-        continue
-    adaptive = "foreground" in p.name or "monochrome" in p.name
-    icon(
-        p,
-        int(sp.check_output(["magick", "identify", "-format", "%w", p])),
-        adaptive or "notification" in p.name,
-        adaptive,
-    )
+    if p.suffix in (".png", ".webp"):
+        icon(
+            p,
+            "monochrome" in p.name or "notification" in p.name,
+            "foreground" in p.name or "monochrome" in p.name,
+        )
+for p in [
+    *res.glob("values*/*.xml"),
+    *Path("apps/mobile/modules").glob("*/android/src/main/**/*.kt"),
+]:
+    s = p.read_text()
+    if "T3 Code" in s:
+        p.write_text(s.replace("T3 Code", "MR Code"))
 patch(
     res.parent / "AndroidManifest.xml",
     'updates.ENABLED" android:value="true',
     'updates.ENABLED" android:value="false',
 )
-patch("apps/mobile/android/app/build.gradle", "versionCode 1", "versionCode 2")
+patch("apps/mobile/android/app/build.gradle", "versionCode 1", "versionCode 3")
+patch(
+    "apps/mobile/android/app/build.gradle", 'versionName "2.5.0"', 'versionName "2.5.1"'
+)
 f = Path("scripts/build-desktop-artifact.ts")
 f.write_text(
     f.read_text()
@@ -136,7 +170,7 @@ f.write_text(
     )
     .replace(
         "MR Code is an open-source desktop app for coding agents.",
-        "MR Code is an unofficial fork for coding agents, independent of T3 Tools.",
+        "MR Code is an independent app for coding agents.",
     )
 )
 p = Path("apps/desktop/resources/linux/com.t3tools.t3code.metainfo.xml")
@@ -148,7 +182,7 @@ p.write_text("""<?xml version="1.0" encoding="UTF-8"?>
   <name>MR Code</name>
   <summary>Desktop GUI for coding agents</summary>
   <developer id="org.moqui"><name>MR Code contributors</name></developer>
-  <description><p>MR Code is an unofficial fork for coding agents, independent of T3 Tools.</p></description>
+  <description><p>MR Code is an independent app for coding agents.</p></description>
   <launchable type="desktop-id">mr-code.desktop</launchable>
   <url type="homepage">https://github.com/moqui/mr-code</url>
 </component>
@@ -158,7 +192,7 @@ for d in ["packages/contracts/src", "packages/client-runtime/src", "apps/server/
         if ".test." in p.name:
             continue
         s = p.read_text()
-        t = s.replace("T3 Code", "MR Code").replace("t3code://", "mrcode://")
+        t = labels(s).replace("t3code://", "mrcode://")
         if t != s:
             p.write_text(t)
 for p in [
@@ -204,4 +238,47 @@ p.write_text(
   );
   await prepareServerCompileCache(context);""",
     )
+)
+# User-visible strings outside the primary label resources.
+for root in [
+    "apps/mobile/src",
+    "apps/web/src",
+    "apps/desktop/src",
+    "packages/client-runtime/src",
+    "packages/contracts/src",
+    "packages/shared/src",
+]:
+    for p in Path(root).rglob("*"):
+        if p.suffix not in (".ts", ".tsx", ".json") or ".test." in p.name:
+            continue
+        s = p.read_text()
+        t = s.replace(
+            "pingdotgg/t3code/blob/main/", "moqui/mr-code/blob/master/"
+        ).replace("pingdotgg/t3code", "moqui/mr-code")
+        if p.suffix == ".json" and "translations" in p.parts:
+            t = re.sub(r"\bT3\b", "MR Code", t)
+        t = re.sub(
+            r"\bT3 (?=process|system|operations|stops|project file|environments?|adds|sends|does)",
+            "MR Code ",
+            t,
+        )
+        t = t.replace("T3's pull request", "MR Code's pull request").replace(
+            '"t3code", "T3", "blue"', '"mr-code", "MR", "blue"'
+        )
+        if t != s:
+            p.write_text(t)
+for p in Path("packages").glob("*/src/**/*.ts"):
+    if ".test." not in p.name:
+        s = p.read_text()
+        t = s.replace("T3 Code", "MR Code").replace("T3 Connect", "Remote Connect")
+        if s != t:
+            p.write_text(t)
+p = Path("apps/mobile/app.config.ts")
+p.write_text(p.read_text().replace("T3 Code", "MR Code"))
+patch("packages/shared/src/speechCopy.ts", "T3 requests", "MR Code requests")
+patch("apps/web/src/components/mcp/mcpApps.ts", "T3%20Code", "MR%20Code")
+patch(
+    "apps/mobile/src/features/settings/appearance/components/AppearancePreviews.tsx",
+    ">t3code <",
+    ">mr-code <",
 )

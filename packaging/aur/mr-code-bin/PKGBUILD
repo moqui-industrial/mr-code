@@ -1,5 +1,5 @@
 pkgname=mr-code-bin
-pkgver=2.5.0
+pkgver=2.5.1
 pkgrel=1
 pkgdesc='MR Code desktop for coding agents (unofficial fork)'
 arch=('x86_64')
@@ -44,7 +44,7 @@ _release="$url/releases/download/v$pkgver"
 source=("${pkgname}-${pkgver}-LICENSE::$_release/LICENSE" "$_release/$_appimage")
 noextract=("$_appimage")
 sha256sums=('935d8f2af0c703f9c39517ee57cc4930b19d02d533be930b63f0e82f93614b43'
-            '718ffc6e90e40cbafb02dae2963fbcf61e15aa420162852fa58ad48ef161e886')
+            'a4d4cedf483fc9a0b387b08d10b03a6b633e35a49a96d4a8364892089c349468')
 
 prepare() {
   chmod +x "$srcdir/$_appimage"
