@@ -44,7 +44,7 @@ _release="$url/releases/download/v$pkgver"
 source=("${pkgname}-${pkgver}-LICENSE::$_release/LICENSE" "$_release/$_appimage")
 noextract=("$_appimage")
 sha256sums=('935d8f2af0c703f9c39517ee57cc4930b19d02d533be930b63f0e82f93614b43'
-            'a13b78f6de3d7ab9b215c9816e91ecb0580db864ca0be3100eba9d6bb4b0fe7a')
+            '528a6e84883aa838d6591caf036137e89081fb2ff926952510e9bd122e98a82c')
 
 prepare() {
   chmod +x "$srcdir/$_appimage"

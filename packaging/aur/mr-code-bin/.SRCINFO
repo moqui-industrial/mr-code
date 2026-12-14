@@ -42,6 +42,6 @@ pkgbase = mr-code-bin
 	source = mr-code-bin-2.6.0-LICENSE::https://github.com/moqui/mr-code/releases/download/v2.6.0/LICENSE
 	source = https://github.com/moqui/mr-code/releases/download/v2.6.0/MR-Code-2.6.0-x86_64.AppImage
 	sha256sums = 935d8f2af0c703f9c39517ee57cc4930b19d02d533be930b63f0e82f93614b43
-	sha256sums = a13b78f6de3d7ab9b215c9816e91ecb0580db864ca0be3100eba9d6bb4b0fe7a
+	sha256sums = 528a6e84883aa838d6591caf036137e89081fb2ff926952510e9bd122e98a82c
 
 pkgname = mr-code-bin
