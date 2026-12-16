@@ -1,3 +1,14 @@
+# MR Code
+
+MR Code is a soft fork of T3 Code for mobile, desktop and server use. It follows MR Moqui’s approach to self-hosting.
+The fork keeps the T3 interface and isolates the changes for running workloads on your own Kubernetes nodes in the MR Moqui bridge.
+
+Connect your devices to the same server to keep your coding sessions in sync.
+See the [Android guide](docs/Android.md) for installation and pairing.
+See the [MR Code project guide](MR_CODE.md) for the bridge and build instructions.
+
+## Upstream T3 Code
+
 <p align="center">
   <a href="https://t3.codes">
     <img src="./assets/prod/t3-black-web-icon-192x192.png" width="80" height="80" alt="T3 Code logo" />
