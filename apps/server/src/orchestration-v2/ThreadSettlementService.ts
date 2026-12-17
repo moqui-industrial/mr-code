@@ -30,6 +30,7 @@ import * as Semaphore from "effect/Semaphore";
 import type * as Scope from "effect/Scope";
 import * as Stream from "effect/Stream";
 
+import { distillAndDropWorkspace } from "@moqui/bridge/runDistill";
 import * as GitManager from "../git/GitManager.ts";
 import * as ProjectSetupScriptRunner from "../project/ProjectSetupScriptRunner.ts";
 import * as RepositoryIdentityResolver from "../project/RepositoryIdentityResolver.ts";
@@ -918,6 +919,46 @@ export const make = Effect.gen(function* () {
       // off the worktree while its terminals close.
       if (settledAt !== null) yield* pendingSettleScripts.enqueue(threadId, settledAt);
       yield* terminals.closeOnSettle({ threadId });
+      if (
+        settled.worktreePath !== null &&
+        process.env.MR_CODE_RAII_DISTILL !== "off" &&
+        (yield* fileSystem.exists(settled.worktreePath))
+      ) {
+        const worktreePath = settled.worktreePath;
+        yield* Effect.tryPromise(() =>
+          distillAndDropWorkspace({
+            workspacePath: worktreePath,
+            runId: settled.id,
+            conversationId: settled.id,
+            projectId: settled.projectId,
+            purpose: settled.title,
+            ...(process.env.MR_CODE_MOQUI_URL
+              ? { controlPlaneUrl: process.env.MR_CODE_MOQUI_URL }
+              : {}),
+            ...(process.env.MR_CODE_MOQUI_TOKEN
+              ? { authToken: process.env.MR_CODE_MOQUI_TOKEN }
+              : {}),
+          }),
+        ).pipe(
+          Effect.tap((distilled) =>
+            distilled.droppedPaths.length > 0 || distilled.uploaded
+              ? Effect.logInfo("RAII distill-and-drop completed for settled thread", {
+                  threadId,
+                  uploaded: distilled.uploaded,
+                  outputs: distilled.payload.outputs.length,
+                  droppedPaths: distilled.droppedPaths.length,
+                  bytesFreed: distilled.bytesFreed,
+                })
+              : Effect.void,
+          ),
+          Effect.catchCause((cause) =>
+            Effect.logWarning("RAII distill-and-drop failed for settled thread", {
+              threadId,
+              cause: Cause.pretty(cause),
+            }),
+          ),
+        );
+      }
       if (settledAt === null) return;
       yield* runSettleScript(threadId, settledAt).pipe(FiberSet.run(settleScriptRuns));
     },

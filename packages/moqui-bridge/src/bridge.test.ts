@@ -1,8 +1,12 @@
 import * as NodeAssert from "node:assert/strict";
+import * as NodeFSP from "node:fs/promises";
+import * as NodeOS from "node:os";
+import * as NodePath from "node:path";
 import * as NodeTest from "node:test";
 
 import {
   buildD100GpuContainerSpec,
+  distillAndDropWorkspace,
   MoquiClusterClient,
   MoquiForgeClient,
   normalizeChangeRequestUrl,
@@ -76,6 +80,61 @@ NodeTest.test("resolveFastestRoute falls over from unreachable LAN to Tailscale"
   NodeAssert.equal(chosen?.route, "tailscale");
   NodeAssert.equal(chosen?.ok, true);
 });
+
+NodeTest.test(
+  "distillAndDropWorkspace uploads direct outputs once and drops only heavy regenerable weight",
+  async () => {
+    const tmp = await NodeFSP.mkdtemp(NodePath.join(NodeOS.tmpdir(), "mr-code-distill-"));
+    try {
+      await NodeFSP.mkdir(NodePath.join(tmp, "reports"), { recursive: true });
+      await NodeFSP.mkdir(NodePath.join(tmp, "target/debug"), { recursive: true });
+      await NodeFSP.mkdir(NodePath.join(tmp, "node_modules/pkg"), { recursive: true });
+      await NodeFSP.mkdir(NodePath.join(tmp, "mysql-data"), { recursive: true });
+
+      await NodeFSP.writeFile(NodePath.join(tmp, "reports/summary.md"), "# Run Summary\nOK\n");
+      await NodeFSP.writeFile(NodePath.join(tmp, "reports/scores.json"), '{"pass":true}\n');
+      await NodeFSP.writeFile(NodePath.join(tmp, "target/debug/libapp.rlib"), "0".repeat(4096));
+      await NodeFSP.writeFile(NodePath.join(tmp, "node_modules/pkg/index.js"), "module.exports={}");
+      await NodeFSP.writeFile(NodePath.join(tmp, "mysql-data/binlog.000001"), "binlog");
+      await NodeFSP.writeFile(NodePath.join(tmp, "input.apk"), "unsigned-apk");
+
+      const uploadedBodies: unknown[] = [];
+      const fakeFetch: typeof fetch = async (_input, init) => {
+        uploadedBodies.push(JSON.parse(String(init?.body ?? "{}")));
+        return new Response(JSON.stringify({ runId: "run-1", storedOutputs: 2 }), { status: 200 });
+      };
+
+      const result = await distillAndDropWorkspace({
+        workspacePath: tmp,
+        runId: "run-1",
+        conversationId: "thread-1",
+        purpose: "eval-check",
+        controlPlaneUrl: "https://moqui.example",
+        fetchImpl: fakeFetch,
+      });
+
+      NodeAssert.equal(result.uploaded, true);
+      NodeAssert.equal(uploadedBodies.length, 1);
+      const paths = result.payload.outputs.map((o) => o.relativePath).sort();
+      NodeAssert.deepEqual(paths, ["reports/scores.json", "reports/summary.md"]);
+      NodeAssert.ok(result.bytesFreed >= 4096);
+      NodeAssert.deepEqual(result.droppedPaths.sort(), [
+        "input.apk",
+        "mysql-data",
+        "node_modules",
+        "target",
+      ]);
+      // Direct outputs stay intact; heavy dirs are gone.
+      await NodeFSP.access(NodePath.join(tmp, "reports/summary.md"));
+      await NodeAssert.rejects(NodeFSP.access(NodePath.join(tmp, "target")));
+      await NodeAssert.rejects(NodeFSP.access(NodePath.join(tmp, "node_modules")));
+      await NodeAssert.rejects(NodeFSP.access(NodePath.join(tmp, "mysql-data")));
+      await NodeAssert.rejects(NodeFSP.access(NodePath.join(tmp, "input.apk")));
+    } finally {
+      await NodeFSP.rm(tmp, { recursive: true, force: true });
+    }
+  },
+);
 
 const LIVE_CONTROL = process.env.MOQUI_LAB_CONTROL_URL;
 const LIVE_EGRESS = process.env.MOQUI_LAB_EGRESS_URL;

@@ -7,7 +7,8 @@
     ".": "./src/index.ts",
     "./forge": "./src/forge.ts",
     "./cluster": "./src/cluster.ts",
-    "./selfhost": "./src/selfhost.ts"
+    "./selfhost": "./src/selfhost.ts",
+    "./runDistill": "./src/runDistill.ts"
   },
   "scripts": {
     "test": "node --test src/bridge.test.ts"

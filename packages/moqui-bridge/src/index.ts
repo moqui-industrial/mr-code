@@ -1,6 +1,7 @@
 export * from "./selfhost.ts";
 export * from "./forge.ts";
 export * from "./cluster.ts";
+export * from "./runDistill.ts";
 
 import { MoquiClusterClient } from "./cluster.ts";
 import { MoquiForgeClient } from "./forge.ts";
