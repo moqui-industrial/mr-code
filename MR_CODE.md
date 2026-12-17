@@ -26,6 +26,22 @@ MR_CODE_APP_ID=org.moqui.mrcode MR_CODE_APP_NAME="MR Code" MR_CODE_SCHEME=mrcode
 pnpm --filter @moqui/bridge test
 ```
 
+## Smithy Source Control Provider
+
+[`packages/source-control-smithy/`](packages/source-control-smithy/) is a native source control provider for Smithy, the git hosting of MR Moqui. The Pulls tab, the PR tools, and CI checks, logs and re-runs use the Smithy REST at `/rest/s1/moqui/git/{repositoryId}/...`. No GitHub is used.
+
+Configure the server:
+
+| Variable or file                   | Use                                                                                                                                           |
+| ---------------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------- |
+| `MR_CODE_SMITHY_HOSTS`             | Comma-separated `[scheme://]host[:port][/pages]`, for example `mr.example.com/code`. `/pages` is the path the merge request pages live below. |
+| `MR_CODE_SMITHY_TOKEN`             | A Smithy access token (key scope `git`). It goes only to the hosts in `MR_CODE_SMITHY_HOSTS`.                                                 |
+| `~/.config/mr-code/smithy.json`    | Per-host tokens: `{"hosts": {"mr.example.com": {"token": "..."}}}`.                                                                           |
+| Settings → Source control → Smithy | One access token. It comes before the variable and the file, for named hosts only.                                                            |
+| `MR_CODE_SMITHY_DETECT=off`        | Stops the detection of HTTPS remotes at `/git/<group>/<repo>.git` on hosts that are not named.                                                |
+
+Upstream touch: one import and one list entry in `packages/source-control-definitions/src/registry.ts`, one line in `apps/server/src/sourceControl/builtInDrivers.ts`, and the workspace dependencies.
+
 ## Syncing Upstream T3 Code
 
 ```bash
